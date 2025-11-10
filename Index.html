@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Union Perfumes Agent | تسجيل دخول وحسابات</title>
+  <!-- خط القاهرة (Cairo) لدعم اللغة العربية بشكل جميل -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {margin:0; font-family:"Cairo",sans-serif; background:#fff; color:#000;}
+    header {background:#000; color:#ffd700; padding:15px 30px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ffd700;}
+    header h1 {font-size:1.4rem; margin:0; color:#ffd700; font-weight: 700;}
+    nav a {color:#fff; text-decoration:none; margin:0 10px; font-weight:500; transition:color .3s;}
+    nav a:hover {color:#ffd700;}
+    @media (max-width: 768px) {
+        header {flex-direction: column; text-align: center; padding: 15px;}
+        nav {margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center;}
+        nav a {margin: 5px;}
+    }
+    /* قسم المعرض */
+    #gallery {background:#000; padding:40px 20px;}
+    #gallery h2 {text-align:center; color:#ffd700; margin-bottom:30px; font-size:2rem;}
+    .gallery {display:flex; flex-wrap:wrap; justify-content:center; gap:20px;}
+    .product {width:250px; border-radius:20px; background:#111; text-align:center; padding:15px; box-shadow:0 2px 6px rgba(255,215,0,0.3); transition:transform .3s, box-shadow .3s; color:#fff; display:flex; flex-direction:column;}
+    .product:hover {transform:scale(1.03); box-shadow:0 6px 15px rgba(255,215,0,0.6);}
+    .product img {width:100%; height: 250px; object-fit: cover; border-radius:15px; cursor:pointer; border:2px solid #ffd700; margin-bottom: 10px;}
+    .product h3 {margin:10px 0 5px; color:#ffd700;}
+    .product p {color:#ccc;}
+    .product button {margin-top: auto;}
+    /* نافذة الصور المنبثقة */
+    #imageModal {display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.9); justify-content:center; align-items:center;}
+    #imageModal img {max-width:90%; max-height:90%; border:3px solid #ffd700; border-radius:10px;}
+    #closeModal {position:absolute; top:20px; right:30px; color:#ffd700; font-size:30px; cursor:pointer; transition:color .3s;}
+    #closeModal:hover {color:#fff;}
+    /* سلة المشتريات */
+    #cart {position:fixed; top:20px; left:20px; background:#000; color:#ffd700; border:2px solid #ffd700; border-radius:10px; padding:10px 20px; cursor:pointer; z-index:2000; transition:background .3s;}
+    #cart:hover {background:#333;}
+    #cartModal {display:none; position:fixed; z-index:1500; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); justify-content:center; align-items:center;}
+    #cartContent {background:#fff; color:#000; padding:30px; border-radius:15px; width:90%; max-width:500px; max-height:80%; overflow:auto; position: relative;}
+    #closeCart {background:#000; color:#ffd700; border:2px solid #ffd700; padding:8px 15px; border-radius:10px; cursor:pointer; margin-top:20px; transition:background .3s, color .3s;}
+    #closeCart:hover {background:#ffd700; color:#000;}
+    /* الباقات */
+    #packages {background:#fff; color:#000; padding:50px 20px; text-align:center;}
+    #packages h2 {color:#000; margin-bottom:30px; font-size:2rem;}
+    .package-container {display:flex; justify-content:center; flex-wrap:wrap; gap:30px;}
+    .package {width:250px; border:2px solid #ffd700; border-radius:20px; padding:20px; background:#000; color:#fff; box-shadow:0 2px 10px rgba(255,215,0,0.3); transition:transform .3s;}
+    .package:hover {transform: translateY(-5px);}
+
+    /* التسجيل والمصادقة */
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin: 40px auto;
+        padding: 20px;
+        flex-wrap: wrap;
+        width: 90%;
+        max-width: 900px;
+    }
+    .auth-section {
+        background:#111;
+        padding:30px;
+        width: 100%;
+        max-width: 400px;
+        border-radius:20px;
+        box-shadow:0 2px 10px rgba(255,215,0,0.4);
+        color:#fff;
+    }
+    .auth-section h2 {text-align:center; margin-bottom:20px; color:#ffd700; font-size:1.5rem;}
+    .auth-section form {display:flex; flex-direction:column; gap:15px;}
+    input, select, button {padding:12px; border:1px solid #ffd700; border-radius:10px; font-family:inherit; font-size:1rem; background:#000; color:#fff;}
+    ::placeholder {color: #aaa;}
+    input:focus, select:focus {border-color: #fff; outline: none;}
+    button.auth-button {background:#ffd700; color:#000; font-weight:600; cursor:pointer; transition:0.3s;}
+    button.auth-button:hover {background:#fff; color:#000;}
+    #status {text-align:center; margin-top:10px; font-weight:bold;}
+
+    /* زر تسجيل الخروج وحالة المصادقة */
+    #authInfo {text-align: center; margin-top: 20px; padding: 15px; border: 1px dashed #ffd700; border-radius: 10px; background: #000; color: #fff; max-width: 400px; margin-left: auto; margin-right: auto;}
+    #logoutButton {background: red; color: white; margin-top: 15px; padding: 10px 20px; border: none; border-radius: 8px;}
+    .auth-status-bar {margin-bottom: 20px; text-align: center;}
+
+    /* قسم البيانات الخاصة */
+    #private-data {
+        background: #f0f0f0;
+        margin: 40px auto;
+        padding: 40px;
+        width: 90%;
+        max-width: 800px;
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        color: #000;
+        min-height: 150px;
+    }
+    #private-data h2 {
+        color: #000;
+        margin-bottom: 20px;
+        font-size: 2rem;
+        border-bottom: 2px solid #ffd700;
+        padding-bottom: 10px;
+    }
+    .registration-item {
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        word-break: break-all; /* مهم لعرض الـ UID الطويل */
+    }
+    .registration-item strong {
+        color: #000;
+        display: inline-block;
+        min-width: 80px;
+    }
+    /* التذييل */
+    footer {background:#000; color:#fff; text-align:center; padding:20px; margin-top:40px; border-top:2px solid #ffd700;}
+    footer a {color:#ffd700; text-decoration: none; transition: color .3s;}
+    footer a:hover {color:#fff;}
+
+    /* نمط مربع الرسالة الجديد (بديل alert) */
+    #messageBox {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #ffd700;
+        color: #000;
+        padding: 15px 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        z-index: 5000;
+        opacity: 0;
+        transition: opacity 0.5s, transform 0.5s;
+        transform: translateY(-20px);
+        font-weight: bold;
+    }
+    #messageBox.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .hidden { display: none; }
+
+    /* --- خطة الأرباح - تنسيق شجرة الشبكة (تمت إعادته) --- */
+    #plan {background:#000; color:#fff; padding:50px 20px; text-align:center;}
+    #plan h2 {color:#ffd700; margin-bottom:30px; font-size:2rem;}
+    
+    .tree {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 30px;
+        position: relative;
+    }
+    .tree-level {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin-top: 50px;
+        position: relative;
+    }
+    
+    .node {
+        background: #111;
+        color: #fff;
+        border: 2px solid #ffd700;
+        border-radius: 10px;
+        padding: 10px 15px;
+        margin: 0 10px;
+        min-width: 100px;
+        text-align: center;
+        font-weight: 600;
+        position: relative;
+        z-index: 10;
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+    }
+
+    .root {
+        background: #ffd700;
+        color: #000;
+        border-color: #000;
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+    }
+
+    /* خطوط الاتصال المرئية */
+
+    /* خط عمودي يربط الجذر بالمستوى الأول */
+    .tree-level:first-child::after {
+        content: '';
+        position: absolute;
+        bottom: -50px;
+        left: 50%;
+        width: 2px;
+        height: 50px;
+        background: #ffd700;
+    }
+    
+    /* خط أفقي يربط عقد المستوى الأول */
+    .tree-level:nth-child(2) {
+        /* لجعل الخطوط تعمل بشكل أفضل، نحتاج إلى وسيط واحد */
+        padding-top: 50px; 
+    }
+    
+    .tree-level:nth-child(2)::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: #ffd700;
+        z-index: 5;
+    }
+
+    /* خطوط ربط المستوى الثاني بالأول - معقدة بدون JS، نركز على الهيكل */
+    .tree-level:nth-child(3) {
+        margin-top: 20px; /* لتقليل المسافة بين المستويين 1 و 2 */
+        gap: 15px; 
+        flex-wrap: wrap;
+        width: 80%;
+    }
+
+    .tree-level:nth-child(3) .node {
+        margin-top: 30px;
+    }
+
+    /* ربط المستوى الأول بالجذر (منع الخط الأفقي في الجذر) */
+    .tree-level:first-child::before, .tree-level:first-child::after {
+        content: none;
+    }
+    
+    /* خطوط عمودية من المستوى الأول إلى المستوى الثاني */
+    .tree-level:nth-child(2) .node::after {
+        content: '';
+        position: absolute;
+        bottom: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: 30px;
+        background: #ffd700;
+    }
+    /* --- نهاية تنسيق شجرة الشبكة --- */
+
+  </style>
+</head>
+<body>
+<!-- رأس الصفحة -->
+<header>
+  <h1>
+      Union Perfumes Agent - عالم الاناقة والمال
+  </h1>
+  <nav>
+    <a href="#gallery">معرض العطور</a>
+    <a href="#packages">الباقات</a>
+    <a href="#auth-section-group">التسجيل والدخول</a>
+    <a href="#private-data">بياناتي الخاصة</a>
+    <a href="#plan">خطة الأرباح</a>
+    <a href="https://mazaya.eg/en/fragrances?price_from=400&price_to=3000" target="_blank">كل العطور المتاحة</a>
+    <a href="#contact">تواصل معنا</a>
+  </nav>
+</header>
+
+<!-- أيقونة السلة -->
+<div id="cart">🛒 سلة المشتريات (<span id="cartCount">0</span>)</div>
+
+<!-- نافذة السلة المنبثقة -->
+<div id="cartModal">
+  <div id="cartContent">
+    <h3>سلة المشتريات</h3>
+    <div id="cartItems"></div>
+    <button id="closeCart">إغلاق</button>
+  </div>
+</div>
+
+<!-- معرض العطور -->
+<section id="gallery">
+  <h2>معرض العطور</h2>
+  <div class="gallery">
+    <!-- المنتجات كما هي -->
+    <div class="product">
+      <img src="https://mazaya.eg/_ipx/w_400&f_webp/https://www.mazaya.eg/media/catalog/product/6/7/679602591010-1.jpg%3Fstore=en%26image-type=thumbnail" alt="عطر Silver Scent">
+      <h3>Silver Scent (جاك بوغارت)</h3>
+      <p>أناقة كلاسيكية بلمسة حديثة.</p>
+      <button class="add-to-cart">أضف إلى السلة</button>
+    </div>
+    <div class="product">
+      <img src="https://mazaya.eg/_ipx/w_400&f_webp/https://www.mazaya.eg/media/catalog/product/h/i/his-confession-copy-scaled_1.jpg%3Fstore=en%26image-type=thumbnail" alt="عطر His Confession">
+      <h3>His Confession (دار الطيب)</h3>
+      <p>عطر شرقي جريء وجذاب.</p>
+      <button class="add-to-cart">أضف إلى السلة</button>
+    </div>
+    <div class="product">
+      <img src="https://mazaya.eg/_ipx/w_400&f_webp/https://www.mazaya.eg/media/catalog/product/w/a/wajood-r.jpg%3Fstore=en%26image-type=thumbnail" alt="عطر Wajood">
+      <h3>Wajood (لطافة)</h3>
+      <p>تجربة فريدة من الأخشاب والتوابل.</p>
+      <button class="add-to-cart">أضف إلى السلة</button>
+    </div>
+    <div class="product">
+      <img src="https://mazaya.eg/_ipx/w_400&f_webp/https://www.mazaya.eg/media/catalog/product/6/2/6290360592893.jpeg%3Fstore=en%26image-type=thumbnail" alt="عطر Qaed Al Fursan">
+      <h3>Qaed Al Fursan (لطافة)</h3>
+      <p>عطر مكثف بلمسات من الأناناس.</p>
+      <button class="add-to-cart">أضف إلى السلة</button>
+    </div>
+    <div class="product">
+      <img src="https://mazaya.eg/_ipx/w_400&f_webp/https://www.mazaya.eg/media/catalog/product/k/h/khamra_qahwa.jpg%3Fstore=en%26image-type=thumbnail" alt="عطر Khamra Qahwa">
+      <h3>Khamra Qahwa (لطافة)</h3>
+      <p>مزيج دافئ من القهوة والتوابل.</p>
+      <button class="add-to-cart">أضف إلى السلة</button>
+    </div>
+    <div class="product">
+      <img src="https://mazaya.eg/_ipx/w_400&f_webp/https://www.mazaya.eg/media/catalog/product/a/s/asad-bourbon-6290362340362.jpg%3Fstore=en%26image-type=thumbnail" alt="عطر Asad Bourbon">
+      <h3>Asad Bourbon (لطافة)</h3>
+      <p>رائحة قوية من البوربون والفانيليا.</p>
+      <button class="add-to-cart">أضف إلى السلة</button>
+    </div>
+    <div class="product">
+      <img src="https://mazaya.eg/_ipx/w_400&f_webp/https://www.mazaya.eg/media/catalog/product/s/c/scandal_intense_women_11.png%3Fstore=en%26image-type=thumbnail" alt="عطر Scandal Intense Women">
+      <h3>Scandal Intense Women (غوتييه)</h3>
+      <p>أنوثة صارخة بلمسة من العسل.</p>
+      <button class="add-to-cart">أضف إلى السلة</button>
+    </div>
+    <div class="product">
+      <img src="https://mazaya.eg/_ipx/w_400&f_webp/https://www.mazaya.eg/media/catalog/product/6/2/6290360599168-1.jpg%3Fstore=en%26image-type=thumbnail" alt="عطر Fakhar Gold Extrait">
+      <h3>Fakhar Gold Extrait (أرض الزعفران)</h3>
+      <p>إصدار فاخر بتركيز عالٍ.</p>
+      <button class="add-to-cart">أضف إلى السلة</button>
+    </div>
+  </div>
+    <div class="text-center mt-10">
+        <button onclick="showMessage('تم تشغيل الدالة بنجاح!')" style="background:#000; color:#ffd700; border:2px solid #ffd700; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:bold; transition:background .3s;">
+            اختبار الدالة (showMessage)
+        </button>
+    </div>
+</section>
+
+<!-- نافذة عرض الصورة المنبثقة -->
+<div id="imageModal">
+  <span id="closeModal">&times;</span>
+  <img id="modalImage" src="" alt="عرض الصورة">
+</div>
+
+<!-- مربع الرسالة المخصص (بديل لـ alert) -->
+<div id="messageBox" class="hidden"></div>
+
+
+<!-- الباقات المتاحة -->
+<section id="packages">
+  <h2>الباقات المتاحة</h2>
+  <div class="package-container">
+    <div class="package">
+      <h3>الباقة البرونزية</h3>
+      <p>السعر: 2,500 جنيه</p>
+      <p>مستوى أول 15% - مستوى ثاني 10%</p>
+      <p class="mt-4 text-xs text-gray-400">مثالية للبداية المتواضعة.</p>
+    </div>
+    <div class="package">
+      <h3>الباقة الفضية</h3>
+      <p>السعر: 5,000 جنيه</p>
+      <p>مستوى أول 15% - مستوى ثاني 10%</p>
+      <p class="mt-4 text-xs text-gray-400">فرصة نمو متوسطة.</p>
+    </div>
+    <div class="package">
+      <h3>الباقة الذهبية</h3>
+      <p>السعر: 10,000 جنيه</p>
+      <p>مستوى أول 15% - مستوى ثاني 10%</p>
+      <p class="mt-4 text-xs text-gray-400">بوابة للربح المرتفع والقيادة.</p>
+    </div>
+  </div>
+</section>
+
+<!-- قسم التسجيل والدخول (مدمج) -->
+<section id="auth-section-group">
+  <h1 style="text-align: center; color: #000; font-size: 2.5rem;">إدارة حسابك</h1>
+
+  <!-- شريط حالة المصادقة (يظهر عند تسجيل الدخول) -->
+  <div class="auth-status-bar">
+      <div id="authInfo" class="hidden">
+          <p class="text-sm font-bold mt-2">
+              مرحباً بك: <span id="currentUserName" style="color:#ffd700;">...</span>
+          </p>
+          <p class="text-xs text-gray-400 mt-2">
+              حالة المصادقة: <span id="authStatus" style="color:#f00;">جاري التحقق...</span>
+          </p>
+          <!-- عرض الـ UID كمعرف الراعي الخاص بالشخص الحالي -->
+          <p class="text-sm font-bold mt-3">
+              معرف العميل/الراعي الخاص بك:
+          </p>
+          <p class="text-xs break-all" id="currentUserId" style="color:#ffd700; margin-top:5px;">...</p>
+          <button id="logoutButton" class="auth-button">تسجيل الخروج</button>
+      </div>
+  </div>
+
+  <!-- نماذج التسجيل والدخول (تختفي عند تسجيل الدخول) -->
+  <div class="auth-container" id="authFormsContainer">
+    <!-- نموذج التسجيل -->
+    <div id="register" class="auth-section">
+      <h2>1. إنشاء حساب جديد</h2>
+      <form id="registerForm">
+        <input type="text" name="name" placeholder="الاسم الكامل" required>
+        <input type="email" name="email" placeholder="البريد الإلكتروني (الحساب)" required>
+        <input type="password" name="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" required minlength="6">
+        <!-- رقم الراعي (UID للعميل الذي دعاك) -->
+        <input type="text" name="sponsorId" placeholder="رقم الراعي (UID للعميل الذي دعاك)" required>
+        <select name="package" required>
+          <option value="">اختر الباقة</option>
+          <option value="bronze">البرونزية - 2500ج</option>
+          <option value="silver">الفضية - 5000ج</option>
+          <option value="gold">الذهبية - 10000ج</option>
+        </select>
+        <button type="submit" class="auth-button">تسجيل وإنشاء حساب</button>
+      </form>
+      <p id="registerStatus" style="text-align:center; margin-top:20px; color:#ffd700;"></p>
+    </div>
+
+    <!-- نموذج تسجيل الدخول -->
+    <div id="login" class="auth-section">
+      <h2>2. تسجيل الدخول</h2>
+      <form id="loginForm">
+        <input type="email" name="email" placeholder="البريد الإلكتروني" required>
+        <input type="password" name="password" placeholder="كلمة المرور" required>
+        <button type="submit" class="auth-button">تسجيل الدخول</button>
+      </form>
+      <p id="loginStatus" style="text-align:center; margin-top:20px; color:#ffd700;"></p>
+    </div>
+  </div>
+</section>
+
+<!-- قسم البيانات الخاصة (يظهر فقط عند تسجيل الدخول بالبريد) -->
+<section id="private-data" class="hidden">
+    <h2>بيانات التسجيل الخاصة بي (لن يراها أحد سواك)</h2>
+    <div id="privateRegistrationsList">
+        <p style="text-align: center; color: #666;">الرجاء تسجيل الدخول لعرض بياناتك الخاصة والآمنة.</p>
+    </div>
+</section>
+
+
+<!-- خطة الأرباح -->
+<section id="plan">
+  <h2>خطة الأرباح (نظام 3×2)</h2>
+  <p>احصل على <span style="color:#ffd700; font-weight: bold;">15%</span> من المستوى الأول و<span style="color:#ffd700; font-weight: bold;">10%</span> من المستوى الثاني عند انضمام أعضاء شبكتك.</p>
+  <div class="tree">
+    <div class="tree-level"><div class="node root">أنت (UID)</div></div>
+    <div class="tree-level">
+      <div class="node level1">المستوى 1 (15%)</div>
+      <div class="node level1">المجتوى 1 (15%)</div>
+      <div class="node level1">المستوى 1 (15%)</div>
+    </div>
+    <div class="tree-level">
+      <div class="node level2">المستوى 2 (10%)</div>
+      <div class="node level2">المستوى 2 (10%)</div>
+      <div class="node level2">المستوى 2 (10%)</div>
+      <div class="node level2">المستوى 2 (10%)</div>
+      <div class="node level2">المستوى 2 (10%)</div>
+      <div class="node level2">المستوى 2 (10%)</div>
+    </div>
+  </div>
+  <p class="mt-8 text-sm text-gray-400">هذا الهيكل يمثل النمط الأساسي لخطتك التسويقية.</p>
+</section>
+
+<!-- التذييل -->
+<footer id="contact">
+  <p>📞 تواصل عبر واتساب: <a href="https://wa.me/201030934202">01030934202</a></p>
+  <p>© 2025 Union Perfumes Agent - جميع الحقوق محفوظة</p>
+</footer>
+
+<script type="module">
+  // استيراد جميع وظائف Firebase المطلوبة للمصادقة وقاعدة البيانات
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { 
+    getAuth, 
+    signInAnonymously, 
+    signInWithCustomToken, 
+    onAuthStateChanged,
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword,     
+    signOut                         
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, collection, addDoc, serverTimestamp, setLogLevel, query, onSnapshot, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // المتغيرات العالمية المقدمة من البيئة - يجب استبدالها يدوياً إذا تم الرفع خارج بيئة Canvas
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+  const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+  const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+  let db, auth;
+  let isAuthReady = false;
+
+  const currentUserIdEl = document.getElementById('currentUserId');
+  const authStatusEl = document.getElementById('authStatus');
+  const authInfoEl = document.getElementById('authInfo');
+  const currentUserNameEl = document.getElementById('currentUserName');
+  const registerStatusEl = document.getElementById('registerStatus');
+  const loginStatusEl = document.getElementById('loginStatus');
+  const messageBox = document.getElementById('messageBox');
+  const privateRegistrationsList = document.getElementById('privateRegistrationsList');
+  const logoutButton = document.getElementById('logoutButton');
+  
+  // العناصر الجديدة للتحكم في الإخفاء والإظهار
+  const privateDataSection = document.getElementById('private-data');
+  const authFormsContainer = document.getElementById('authFormsContainer');
+
+
+  // دالة إظهار الرسالة المنبثقة
+  function showMessage(message) {
+      messageBox.textContent = message;
+      messageBox.classList.remove('hidden');
+      messageBox.classList.add('show');
+      setTimeout(() => {
+          messageBox.classList.remove('show');
+          setTimeout(() => {
+              messageBox.classList.add('hidden');
+          }, 500);
+      }, 3000);
+  }
+  window.showMessage = showMessage;
+
+  // دالة تهيئة Firebase والمصادقة
+  async function initializeFirebase() {
+      if (!firebaseConfig) {
+          console.error("Firebase config is missing. Ensure firebaseConfig is provided or initialized manually.");
+          authStatusEl.textContent = 'خطأ: إعدادات Firebase مفقودة.';
+          return;
+      }
+
+      setLogLevel('Debug');
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+
+      try {
+          if (initialAuthToken) {
+              await signInWithCustomToken(auth, initialAuthToken);
+          } else {
+              // محاولة تسجيل الدخول كمستخدم مجهول للسماح ببدء استخدام التطبيق بشكل عام
+              await signInAnonymously(auth);
+          }
+      } catch (error) {
+          console.error("Initial Authentication failed:", error);
+      }
+
+      // مراقبة حالة المصادقة وتحديث الواجهة
+      onAuthStateChanged(auth, (user) => {
+          isAuthReady = true;
+          
+          if (user && user.email) {
+              // 1. المستخدم مسجل الدخول بـ (بريد/كلمة مرور)
+              
+              // إخفاء نماذج التسجيل/الدخول
+              authFormsContainer.classList.add('hidden');
+              // إظهار شريط حالة المصادقة
+              authInfoEl.classList.remove('hidden');
+              authInfoEl.style.display = 'block';
+              // إظهار قسم البيانات الخاصة
+              privateDataSection.classList.remove('hidden');
+
+              const statusText = `مسجل: ${user.email}`;
+              authStatusEl.textContent = statusText;
+              authStatusEl.style.color = '#0f0';
+              // عرض الـ UID كمعرف الراعي
+              currentUserIdEl.textContent = user.uid; 
+              currentUserNameEl.textContent = 'جاري التحميل...'; 
+
+              // بدء تحميل البيانات الخاصة للمستخدم الحالي
+              loadPrivateRegistrations(user.uid);
+              
+          } else {
+              // 2. المستخدم غير مسجل الدخول (زائر أو خارج الحساب)
+              
+              // إظهار نماذج التسجيل/الدخول
+              authFormsContainer.classList.remove('hidden');
+              // إخفاء شريط حالة المصادقة
+              authInfoEl.style.display = 'none';
+              authInfoEl.classList.add('hidden');
+              // إخفاء قسم البيانات الخاصة (مهم لضمان الخصوصية)
+              privateDataSection.classList.add('hidden');
+
+              authStatusEl.textContent = 'خارج الحساب. يرجى تسجيل الدخول.';
+              authStatusEl.style.color = '#f00';
+              currentUserIdEl.textContent = '---';
+              currentUserNameEl.textContent = 'زائر';
+              privateRegistrationsList.innerHTML = '<p style="text-align: center; color: #666;">الرجاء تسجيل الدخول لعرض بياناتك الخاصة والآمنة.</p>';
+          }
+      });
+  }
+
+  // --- وظيفة تحميل البيانات الخاصة بالمسجل (PRIVATE DATA FUNCTION) ---
+  function loadPrivateRegistrations(currentUserId) {
+      if (!db || !currentUserId) {
+          privateRegistrationsList.innerHTML = '<p style="text-align: center; color: red;">خطأ: يجب تسجيل الدخول لتحميل البيانات.</p>';
+          return;
+      }
+
+      // ** المسار الخاص بالبيانات - هذا المسار يضمن أن يرى المستخدم بياناته فقط **
+      // /artifacts/{appId}/users/{userId}/registrations
+      const privateCollectionPath = `artifacts/${appId}/users/${currentUserId}/registrations`;
+      const q = query(collection(db, privateCollectionPath));
+
+      onSnapshot(q, (snapshot) => {
+          if (snapshot.empty) {
+              privateRegistrationsList.innerHTML = '<p style="text-align: center; color: #666;">لم تقم بإجراء أي تسجيلات خاصة بعد. ابدأ بالتسجيل في النموذج أعلاه.</p>';
+              currentUserNameEl.textContent = 'لم يتم العثور على اسم';
+              return;
+          }
+
+          const registrations = snapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data()
+          }));
+          
+          // استخراج وعرض الاسم من أول وثيقة تسجيل يتم العثور عليها
+          if (registrations.length > 0) {
+              currentUserNameEl.textContent = registrations[0].name;
+          }
+
+          // إنشاء عرض الـ HTML لقائمة التسجيلات
+          privateRegistrationsList.innerHTML = registrations.map(reg => {
+              const date = reg.timestamp ? new Date(reg.timestamp.toDate()).toLocaleString('ar-EG') : 'جاري التحديث...';
+              return `
+                  <div class="registration-item">
+                      <p><strong>الاسم:</strong> ${reg.name}</p>
+                      <p><strong>البريد:</strong> ${reg.email}</p>
+                      <p><strong>الباقة:</strong> ${reg.package} (${reg.packagePrice} ج)</p>
+                      <p><strong>الراعي:</strong> ${reg.sponsorId}</p>
+                      <p class="text-xs text-gray-500"><strong>تاريخ التسجيل:</strong> ${date}</p>
+                  </div>
+              `;
+          }).join('');
+
+          showMessage(`تم تحميل ${registrations.length} تسجيل خاص بنجاح.`);
+
+      }, (error) => {
+          console.error("Error listening to private registrations:", error);
+          privateRegistrationsList.innerHTML = `<p style="text-align: center; color: red;">❌ خطأ في جلب البيانات: ${error.message}</p>`;
+      });
+  }
+
+  // --- منطق تسجيل الخروج ---
+  logoutButton.addEventListener('click', async () => {
+      try {
+          await signOut(auth);
+          showMessage('تم تسجيل الخروج بنجاح.');
+          // onAuthStateChanged سيعالج تحديث الواجهة تلقائيًا
+      } catch (error) {
+          console.error("Logout failed:", error);
+          showMessage('❌ فشل تسجيل الخروج: ' + error.message);
+      }
+  });
+
+
+  // --- منطق إنشاء حساب جديد (Registration) ---
+  document.getElementById('registerForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    registerStatusEl.style.color = '#ffd700';
+    registerStatusEl.innerText = 'جاري إنشاء الحساب والتسجيل...';
+
+    if (!db || !isAuthReady || !auth.currentUser || !auth.currentUser.uid) {
+        registerStatusEl.style.color = 'red';
+        registerStatusEl.innerText = '❌ فشل في إعداد المصادقة/قاعدة البيانات. يرجى الانتظار قليلاً أو التأكد من إعداد Firebase.';
+        return;
+    }
+
+    const formData = new FormData(e.target);
+    const email = formData.get('email');
+    const password = formData.get('password');
+    const packageName = formData.get('package');
+    const name = formData.get('name');
+    // رقم الراعي الذي أدخله المستخدم الجديد
+    const sponsorId = formData.get('sponsorId') || 'N/A'; 
+
+    let packagePrice = 0;
+    if (packageName === 'bronze') packagePrice = 2500;
+    if (packageName === 'silver') packagePrice = 5000;
+    if (packageName === 'gold') packagePrice = 10000;
+
+    try {
+        // 1. إنشاء حساب Firebase (Auth)
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const userId = userCredential.user.uid;
+
+        // 2. حفظ بيانات التسجيل في Firestore (Private Path)
+        const registrationData = {
+            name: name,
+            email: email,
+            sponsorId: sponsorId, // هذا هو UID الراعي الذي أدخله المستخدم
+            package: packageName,
+            packagePrice: packagePrice,
+            registeredBy: userId, // هذا هو UID المستخدم الجديد
+            timestamp: serverTimestamp(),
+        };
+
+        // مسار البيانات الخاصة: /artifacts/{appId}/users/{userId}/registrations
+        const collectionPath = `artifacts/${appId}/users/${userId}/registrations`;
+        await addDoc(collection(db, collectionPath), registrationData);
+
+        registerStatusEl.style.color = '#0f0';
+        registerStatusEl.innerText = '✅ تم إنشاء الحساب والتسجيل بنجاح! تم تسجيل دخولك.';
+        document.getElementById('registerForm').reset();
+        showMessage('تم إنشاء حسابك وتسجيل الدخول تلقائيًا.');
+        
+    } catch (err) {
+        let errorMessage = 'خطأ غير معروف في التسجيل.';
+        if (err.code === 'auth/email-already-in-use') {
+            errorMessage = 'هذا البريد الإلكتروني مستخدم بالفعل. حاول تسجيل الدخول.';
+        } else if (err.code === 'auth/weak-password') {
+            errorMessage = 'كلمة المرور ضعيفة جداً (يجب أن تكون 6 أحرف أو أكثر).';
+        } else {
+            errorMessage = '❌ خطأ: ' + err.message;
+        }
+
+        registerStatusEl.style.color = 'red';
+        registerStatusEl.innerText = errorMessage;
+        console.error("Registration Error:", err);
+    }
+  });
+
+  // --- منطق تسجيل الدخول (Login) ---
+  document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    loginStatusEl.style.color = '#ffd700';
+    loginStatusEl.innerText = 'جاري تسجيل الدخول...';
+
+    const formData = new FormData(e.target);
+    const email = formData.get('email');
+    const password = formData.get('password');
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginStatusEl.style.color = '#0f0';
+        loginStatusEl.innerText = '✅ تم تسجيل الدخول بنجاح! جاري تحميل بياناتك...';
+        document.getElementById('loginForm').reset();
+        showMessage('تم تسجيل الدخول بنجاح.');
+        // onAuthStateChanged listener handles UI update and data loading
+    } catch (err) {
+        let errorMessage = 'خطأ غير معروف في تسجيل الدخول.';
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+            errorMessage = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+        } else if (err.code === 'auth/invalid-email') {
+            errorMessage = 'تنسيق البريد الإلكتروني غير صالح.';
+        } else {
+            errorMessage = '❌ خطأ: ' + err.message;
+        }
+
+        loginStatusEl.style.color = 'red';
+        loginStatusEl.innerText = errorMessage;
+        console.error("Login Error:", err);
+    }
+  });
+
+  // تشغيل دالة التهيئة عند تحميل الصفحة
+  initializeFirebase();
+
+
+  // --- منطق سلة المشتريات (غير مرتبط بـ Firestore) ---
+  const cartModal = document.getElementById('cartModal');
+  const cart = document.getElementById('cart');
+  const closeCartButton = document.getElementById('closeCart');
+  const cartCountEl = document.getElementById('cartCount');
+  const cartItemsEl = document.getElementById('cartItems');
+  let cartItems = [];
+
+  document.querySelectorAll('.add-to-cart').forEach(button => {
+    button.addEventListener('click', (e) => {
+      const productElement = e.target.closest('.product');
+      const name = productElement.querySelector('h3').textContent;
+      const item = { name: name, quantity: 1 };
+      
+      const existingItem = cartItems.find(i => i.name === name);
+      if (existingItem) {
+        existingItem.quantity++;
+      } else {
+        cartItems.push(item);
+      }
+      
+      updateCartDisplay();
+      showMessage(`${name} أضيف إلى السلة!`);
+    });
+  });
+
+  function updateCartDisplay() {
+    cartCountEl.textContent = cartItems.length;
+    
+    if (cartItems.length === 0) {
+      cartItemsEl.innerHTML = '<p style="text-align: center; margin-top: 20px;">السلة فارغة.</p>';
+      return;
+    }
+    
+    cartItemsEl.innerHTML = '<ul>' + cartItems.map(item => `
+      <li style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee;">
+        <span>${item.name}</span>
+        <span>الكمية: ${item.quantity}</span>
+      </li>
+    `).join('') + '</ul>';
+  }
+
+  cart.addEventListener('click', () => {
+    cartModal.style.display = 'flex';
+    updateCartDisplay();
+  });
+
+  closeCartButton.addEventListener('click', () => {
+    cartModal.style.display = 'none';
+  });
+
+  // إغلاق النافذة عند النقر خارجها
+  window.addEventListener('click', (e) => {
+    if (e.target === cartModal) {
+      cartModal.style.display = 'none';
+    }
+  });
+
+
+  // --- منطق عرض الصور المنبثقة ---
+  const imageModal = document.getElementById('imageModal');
+  const modalImage = document.getElementById('modalImage');
+  const closeModal = document.getElementById('closeModal');
+
+  document.querySelectorAll('.product img').forEach(img => {
+      img.addEventListener('click', (e) => {
+          modalImage.src = e.target.src;
+          imageModal.style.display = 'flex';
+      });
+  });
+
+  closeModal.addEventListener('click', () => {
+      imageModal.style.display = 'none';
+  });
+
+  window.addEventListener('click', (e) => {
+      if (e.target === imageModal) {
+          imageModal.style.display = 'none';
+      }
+  });
+
+</script>
